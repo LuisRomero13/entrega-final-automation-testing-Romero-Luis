@@ -1,54 +1,51 @@
 import os
+import pathlib
 import re
 from datetime import datetime
 
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
 
-URL_SAUCEDEMO = "https://www.saucedemo.com/" 
+from utils.logger import logger
 
-# Abre la página principal de SauceDemo.
-def abrir_saucedemo(driver): 
-        driver.get('https://www.saucedemo.com') 
+CAPTURAS_DIR = pathlib.Path(__file__).resolve().parent.parent / "reports" / "screens"
+
+_BINARIOS_CHROME = (
+    "/usr/bin/chromium-browser",
+    "/usr/bin/chromium",
+    "/snap/bin/chromium",
+)
+
+
+def _headless_activo() -> bool:
+    valor = os.getenv("HEADLESS", "").strip().lower()
+    return valor in {"1", "true", "yes", "si"} or os.getenv("CI", "").lower() == "true"
+
 
 def opciones_chrome():
+    """Devuelve las opciones y el servicio de Chrome para Selenium."""
     opciones = Options()
-    opciones.add_argument("--headless")  # Ejecutar en modo headless (sin interfaz gráfica)
-    opciones.add_argument("--disable-dev-shm-usage")  # Evitar problemas de memoria compartida
-    opciones.binary_location = "/snap/chromium/current/usr/lib/chromium-browser/chrome"  # Ruta del binario de Chrome
-    servicio = Service(executable_path="/usr/bin/chromedriver")  # Ruta del controlador de Chrome
+
+    if _headless_activo():
+        opciones.add_argument("--headless=new")
+        opciones.add_argument("--window-size=1920,1080")
+        opciones.add_argument("--no-sandbox")
+        opciones.add_argument("--disable-dev-shm-usage")
+        opciones.add_argument("--disable-gpu")
+
+    binario = os.getenv("CHROME_BINARY")
+    if not binario and not os.getenv("CI"):
+        for candidato in _BINARIOS_CHROME:
+            if pathlib.Path(candidato).exists():
+                binario = candidato
+                break
+    if binario:
+        opciones.binary_location = binario
+
+    driver_path = os.getenv("CHROMEDRIVER")
+    servicio = Service(executable_path=driver_path) if driver_path else Service()
     return opciones, servicio
 
-# Completa el formulario de login con las credenciales recibidas.
-def realizar_login(driver, usuario, contraseña): 
-    campo_usuario = driver.find_element(By.ID, 'user-name')
-    campo_usuario.send_keys(usuario) 
-    campo_contraseña = driver.find_element(By.ID, "password") 
-    campo_contraseña.send_keys(contraseña) 
-    print('Usuario y contraseña ingresados →', usuario, contraseña)
-    boton_login = driver.find_element(By.CSS_SELECTOR, 'input[type="submit"]')
-    boton_login.click() 
-
-# Espera hasta que la página de inventario esté cargada.
-def esperar_inventario(driver): 
-    WebDriverWait(driver, 10).until( EC.url_contains("/inventory.html") )
-    WebDriverWait(driver, 10).until( EC.visibility_of_element_located((By.CLASS_NAME, "inventory_item")) )
-
-
-# Toma una captura de pantalla y la guarda: filename: Nombre del archivo donde guardar la captura
-def take_screenshot(driver, filename):
-    try:
-        driver.save_screenshot(f"screenshots/{filename}")
-        print(f"Captura de pantalla guardada como {filename}")
-    except Exception as e:
-        print(f"Error al guardar la captura de pantalla: {e}")
-
-# Captura un screenshot automáticamente cuando un test falla.
-# Guarda el archivo en screenshots/fallos/ con nombre descriptivo que
-# incluye el nombre del test y la fecha/hora.
 
 def tomar_captura_fallo(driver, nombre_test):
     """Guarda una captura del test fallido y devuelve su ruta (o None)."""
@@ -63,12 +60,3 @@ def tomar_captura_fallo(driver, nombre_test):
     except Exception:
         logger.exception("Error al guardar la captura del test %s", nombre_test)
     return None
-
-
-#  Obtiene el nombre y precio del primer producto visible en el catálogo.
-def obtener_primer_producto(driver): 
-    producto =driver.find_element(By.CLASS_NAME, "inventory_item")
-    
-    nombre = producto.find_element( By.CLASS_NAME, "inventory_item_name" ).text 
-    precio = producto.find_element( By.CLASS_NAME, "inventory_item_price" ).text 
-    return nombre, precio

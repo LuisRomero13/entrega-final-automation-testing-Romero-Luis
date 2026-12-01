@@ -68,7 +68,7 @@ La suite contiene **26 pruebas**: 14 de UI y 12 de API.
 - Chrome o Chromium instalado.
 - ChromeDriver compatible con la versión del navegador.
 
-Las rutas del binario de Chromium y de ChromeDriver se configuran en `utils/funciones_saucedemo.py`. Si se ejecuta en otro entorno, ajustar `binary_location` y `executable_path` según corresponda.
+La configuración de Chrome está en `utils/funciones_saucedemo.py`. Por defecto usa las rutas del entorno (`CHROME_BINARY` y `CHROMEDRIVER`) y en CI deja que Selenium Manager encuentre el binario y el driver instalados por el workflow.
 
 ## Instalación de dependencias
 
