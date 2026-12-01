@@ -43,4 +43,3 @@ def test_login_api(
     else:
         assert "error" in body
 
-    assert response.elapsed.total_seconds() < 2

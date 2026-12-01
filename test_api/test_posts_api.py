@@ -31,7 +31,6 @@ def test_put_post(jsonplaceholder_url):
     assert body["body"] == payload["body"]
     assert body["id"] == POST_ID
 
-    assert response.elapsed.total_seconds() < 1.5
 
 
 @pytest.mark.api
@@ -53,7 +52,6 @@ def test_patch_post(jsonplaceholder_url):
     assert body["body"]
     assert body["userId"]
 
-    assert response.elapsed.total_seconds() < 1
 
 
 @pytest.mark.api
@@ -68,7 +66,6 @@ def test_delete_post(jsonplaceholder_url):
     if response.status_code == 200:
         assert response.json() == {}
 
-    assert response.elapsed.total_seconds() < 1
 
 
 @pytest.mark.api

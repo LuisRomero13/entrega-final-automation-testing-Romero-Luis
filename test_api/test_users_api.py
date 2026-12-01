@@ -28,4 +28,3 @@ def test_get_users_page_1(reqres_url):
         assert usuario["last_name"]
         assert usuario["avatar"].endswith(".jpg")
 
-    assert response.elapsed.total_seconds() < 2

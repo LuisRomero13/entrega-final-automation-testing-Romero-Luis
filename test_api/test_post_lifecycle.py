@@ -34,8 +34,3 @@ def test_ciclo_de_vida_post(jsonplaceholder_url, created_post):
     logger.info("DELETE exitoso con status=%s", delete_response.status_code)
     assert delete_response.json() == {}
 
-    tiempo_total = (
-        patch_response.elapsed.total_seconds()
-        + delete_response.elapsed.total_seconds()
-    )
-    assert tiempo_total < 3

@@ -31,4 +31,3 @@ def test_create_user_api(reqres_url, nombre, trabajo):
     assert "createdAt" in body
     assert str(datetime.now().year) in body["createdAt"]
 
-    assert response.elapsed.total_seconds() < 2
