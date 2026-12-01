@@ -8,6 +8,5 @@ extras/__pycache__/
 test_api/__pycache__/
 
 # Logs y capturas generadas durante la ejecución
-logs/*.log
-logs/*.log.*
-reports/screens/*.png
+logs/
+reports/

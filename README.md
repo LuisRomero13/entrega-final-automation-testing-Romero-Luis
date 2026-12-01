@@ -52,7 +52,6 @@ El proyecto demuestra un flujo completo de testing automatizado:
 │   └── productos.json
 ├── utils/                   # Utilidades del framework
 │   ├── datos.py             # Lectura de CSV y JSON
-│   ├── funciones_saucedemo.py  # Configuración de Chrome y capturas
 │   └── logger.py            # Logger centralizado con rotación
 ├── reports/                 # Reporte HTML y capturas generadas
 │   └── screens/
@@ -156,6 +155,10 @@ Los reportes y logs se regeneran en cada ejecución; las capturas y los archivos
 - La rama `main` contiene la versión estable del proyecto.
 - Las funcionalidades se desarrollaron en ramas `feat/...` y se integraron mediante Pull Requests.
 - El historial de commits documenta la evolución del framework: Page Object Model, pruebas de API, reportes, capturas, logging y documentación.
+
+## Badge
+
+![CI Status](https://github.com/LuisRomero13/entrega-final-automation-testing-Romero-Luis/actions/workflows/ci.yml/badge.svg)
 
 ## Autor
 

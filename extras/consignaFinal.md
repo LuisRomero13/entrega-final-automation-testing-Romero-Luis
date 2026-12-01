@@ -45,7 +45,7 @@ Logging:
 - Implementa un sistema de logging que registre pasos clave durante la ejecución
 - El log debe ser lo suficientemente detallado para facilitar la depuración
 
-## 4. Integración con CI/CD:
+## 4. Integración con CI/CD: (OPCIONAL)
 
 Github Actions
 - Configura GitHub Actions para ejecutar tus pruebas automatizadas cuando se realice un push al repositorio
