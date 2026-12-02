@@ -1,3 +1,6 @@
+import time
+
+from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -42,24 +45,45 @@ class InventoryPage:
         precio = producto.find_element(*self._PRODUCT_PRICE).text
         return nombre, precio
 
+    def _click_y_esperar(self, localizador, condicion, descripcion, intentos=3):
+        for intento in range(1, intentos + 1):
+            elemento = self.wait.until(EC.element_to_be_clickable(localizador))
+            if intento == intentos:
+                self.driver.execute_script("arguments[0].click();", elemento)
+            else:
+                elemento.click()
+            try:
+                WebDriverWait(self.driver, 5).until(condicion)
+                return
+            except TimeoutException:
+                logger.warning(
+                    "El clic en %s no tuvo efecto (intento %s/%s)",
+                    descripcion,
+                    intento,
+                    intentos,
+                )
+                time.sleep(0.5)
+        WebDriverWait(self.driver, TIEMPO_ESPERA).until(condicion)
+
+    def _agregar(self, localizador, nombre_producto):
+        objetivo = self.obtener_contador_carrito() + 1
+        logger.info("Agregando producto al carrito: %s", nombre_producto)
+        self._click_y_esperar(
+            localizador,
+            lambda driver: self.obtener_contador_carrito() == objetivo,
+            f"agregar {nombre_producto}",
+        )
+        return self
+
     def agregar_primer_producto(self):
         """Añade el primer producto disponible al carrito."""
-        logger.info("Agregando el primer producto al carrito")
-        primer_boton = self.driver.find_elements(*self._ADD_BUTTONS)[0]
-        primer_boton.click()
-        return self
+        return self._agregar(self._ADD_BUTTONS, "primer producto")
 
     def agregar_producto(self, nombre_producto):
         """Añade al carrito el producto cuyo nombre coincide con nombre_producto."""
-        logger.info("Agregando producto al carrito: %s", nombre_producto)
         slug = nombre_producto.lower().replace(" ", "-")
-        boton = self.wait.until(
-            EC.element_to_be_clickable(
-                (By.CSS_SELECTOR, f"button[data-test='add-to-cart-{slug}']")
-            )
-        )
-        boton.click()
-        return self
+        localizador = (By.CSS_SELECTOR, f"button[data-test='add-to-cart-{slug}']")
+        return self._agregar(localizador, nombre_producto)
 
     def obtener_contador_carrito(self):
         """Obtiene el número de productos en el carrito."""
@@ -81,22 +105,26 @@ class InventoryPage:
     def ir_al_carrito(self):
         """Navega a la página del carrito."""
         logger.info("Navegando al carrito de compras")
-        carrito = self.wait.until(EC.element_to_be_clickable(self._CART_LINK))
-        carrito.click()
+        self._click_y_esperar(
+            self._CART_LINK,
+            EC.url_contains("cart.html"),
+            "enlace del carrito",
+        )
         from pages.cart_page import CartPage
         return CartPage(self.driver)
 
     def hacer_logout(self):
         """Cierra la sesión del usuario."""
         logger.info("Cerrando sesión del usuario")
-        menu = self.wait.until(EC.element_to_be_clickable(self._MENU_BUTTON))
-        menu.click()
-        logout_link = self.wait.until(
-            EC.element_to_be_clickable(self._LOGOUT_LINK)
+        self._click_y_esperar(
+            self._MENU_BUTTON,
+            EC.visibility_of_element_located(self._LOGOUT_LINK),
+            "menú lateral",
         )
-        logout_link.click()
-        self.wait.until(
-            EC.visibility_of_element_located((By.ID, "user-name"))
+        self._click_y_esperar(
+            self._LOGOUT_LINK,
+            EC.visibility_of_element_located((By.ID, "user-name")),
+            "logout",
         )
         from pages.login_page import LoginPage
         return LoginPage(self.driver)
