@@ -4,6 +4,8 @@ from selenium.webdriver.support import expected_conditions as EC
 
 from utils.logger import logger
 
+TIEMPO_ESPERA = 20
+
 
 class InventoryPage:
     _TITLE = (By.CLASS_NAME, "title")
@@ -19,7 +21,7 @@ class InventoryPage:
 
     def __init__(self, driver):
         self.driver = driver
-        self.wait = WebDriverWait(driver, 10)
+        self.wait = WebDriverWait(driver, TIEMPO_ESPERA)
         # Verificar que estamos en la página correcta
         self.wait.until(EC.url_contains("/inventory.html"))
 
@@ -79,18 +81,22 @@ class InventoryPage:
     def ir_al_carrito(self):
         """Navega a la página del carrito."""
         logger.info("Navegando al carrito de compras")
-        self.driver.find_element(*self._CART_LINK).click()
-        # Importación lazy para evitar dependencias circulares
+        carrito = self.wait.until(EC.element_to_be_clickable(self._CART_LINK))
+        carrito.click()
         from pages.cart_page import CartPage
         return CartPage(self.driver)
 
     def hacer_logout(self):
         """Cierra la sesión del usuario."""
         logger.info("Cerrando sesión del usuario")
-        self.driver.find_element(*self._MENU_BUTTON).click()
+        menu = self.wait.until(EC.element_to_be_clickable(self._MENU_BUTTON))
+        menu.click()
         logout_link = self.wait.until(
             EC.element_to_be_clickable(self._LOGOUT_LINK)
         )
         logout_link.click()
+        self.wait.until(
+            EC.visibility_of_element_located((By.ID, "user-name"))
+        )
         from pages.login_page import LoginPage
         return LoginPage(self.driver)

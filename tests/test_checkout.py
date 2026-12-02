@@ -4,7 +4,7 @@ from utils.logger import logger
 
 NOMBRE = "Luis"
 APELLIDO = "Romero"
-CODIGO_POSTAL = "5000"
+CODIGO_POSTAL = "1722"
 
 
 # Verifica el flujo completo de compra: agregar producto, checkout y confirmación

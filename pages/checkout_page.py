@@ -19,6 +19,12 @@ class CheckoutPage:
         # Verificar que estamos en la página correcta
         self.wait.until(EC.url_contains("checkout-step-one.html"))
 
+    def _completar_campo(self, localizador, valor):
+        campo = self.wait.until(EC.visibility_of_element_located(localizador))
+        campo.clear()
+        campo.send_keys(valor)
+        return campo
+
     def completar_formulario(self, nombre, apellido, codigo_postal):
         """Completa el formulario de datos personales."""
         logger.info(
@@ -27,12 +33,9 @@ class CheckoutPage:
             apellido,
             codigo_postal,
         )
-        campo_nombre = self.wait.until(
-            EC.visibility_of_element_located(self._FIRST_NAME)
-        )
-        campo_nombre.send_keys(nombre)
-        self.driver.find_element(*self._LAST_NAME).send_keys(apellido)
-        self.driver.find_element(*self._POSTAL_CODE).send_keys(codigo_postal)
+        self._completar_campo(self._FIRST_NAME, nombre)
+        self._completar_campo(self._LAST_NAME, apellido)
+        self._completar_campo(self._POSTAL_CODE, codigo_postal)
         return self
 
     def continuar(self):
